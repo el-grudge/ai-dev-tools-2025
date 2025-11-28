@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if object %}Edit TODO{% else %}Create TODO{% endif %}{% endblock %}
+
+{% block content %}
+<h2>{% if object %}Edit TODO{% else %}Create New TODO{% endif %}</h2>
+
+<form method="post" style="margin-top: 20px;">
+    {% csrf_token %}
+
+    <div style="margin-bottom: 15px;">
+        <label for="id_title"><strong>Title:</strong></label><br>
+        {{ form.title }}
+    </div>
+
+    <div style="margin-bottom: 15px;">
+        <label for="id_description"><strong>Description:</strong></label><br>
+        {{ form.description }}
+    </div>
+
+    <div style="margin-bottom: 15px;">
+        <label for="id_due_date"><strong>Due Date:</strong></label><br>
+        {{ form.due_date }}
+    </div>
+
+    <div style="margin-bottom: 15px;">
+        <label for="id_resolved">
+            {{ form.resolved }} <strong>Resolved</strong>
+        </label>
+    </div>
+
+    <button type="submit" class="btn btn-success">Save</button>
+    <a href="{% url 'todo_list' %}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}

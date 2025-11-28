@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - TODO App{% endblock %}
+
+{% block content %}
+<h2>Welcome to Your TODO App</h2>
+<p>Manage your tasks efficiently with due dates and completion tracking.</p>
+<a href="{% url 'todo_list' %}" class="btn btn-primary">View All TODOs</a>
+<a href="{% url 'todo_create' %}" class="btn btn-success">Create New TODO</a>
+{% endblock %}

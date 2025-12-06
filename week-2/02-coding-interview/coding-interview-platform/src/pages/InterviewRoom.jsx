@@ -4,6 +4,7 @@ import Editor from '@monaco-editor/react'
 import * as Y from 'yjs'
 import { WebrtcProvider } from 'y-webrtc'
 import { MonacoBinding } from 'y-monaco'
+import { executeCode as runCode, loadPyodide } from '../services/codeExecutor'
 import './InterviewRoom.css'
 
 function InterviewRoom() {
@@ -12,6 +13,7 @@ function InterviewRoom() {
   const [language, setLanguage] = useState('javascript')
   const [output, setOutput] = useState('')
   const [isExecuting, setIsExecuting] = useState(false)
+  const [isPyodideLoading, setIsPyodideLoading] = useState(false)
   const [shareLink, setShareLink] = useState('')
   const [copied, setCopied] = useState(false)
 
@@ -57,32 +59,33 @@ function InterviewRoom() {
     }
   }, [])
 
-  const executeCode = () => {
+  useEffect(() => {
+    if (language === 'python' && !isPyodideLoading) {
+      setIsPyodideLoading(true)
+      loadPyodide()
+        .then(() => {
+          setIsPyodideLoading(false)
+          setOutput('Python environment loaded and ready!')
+        })
+        .catch((error) => {
+          setIsPyodideLoading(false)
+          setOutput(`Failed to load Python: ${error.message}`)
+        })
+    }
+  }, [language])
+
+  const executeCode = async () => {
     setIsExecuting(true)
     setOutput('')
 
     try {
       const code = editorRef.current.getValue()
+      const result = await runCode(code, language)
 
-      if (language === 'javascript') {
-        const logs = []
-        const originalLog = console.log
-        console.log = (...args) => {
-          logs.push(args.join(' '))
-        }
-
-        try {
-          const result = eval(code)
-          console.log = originalLog
-
-          const outputText = logs.length > 0 ? logs.join('\n') : String(result)
-          setOutput(outputText !== 'undefined' ? outputText : 'Code executed successfully')
-        } catch (error) {
-          console.log = originalLog
-          setOutput(`Error: ${error.message}`)
-        }
-      } else if (language === 'python') {
-        setOutput('Python execution will be available in a future update using WebAssembly')
+      if (result.success) {
+        setOutput(result.output)
+      } else {
+        setOutput(`Error: ${result.error}`)
       }
     } catch (error) {
       setOutput(`Execution Error: ${error.message}`)
@@ -165,11 +168,15 @@ function InterviewRoom() {
             <h3>Output</h3>
             <button
               onClick={executeCode}
-              disabled={isExecuting}
+              disabled={isExecuting || isPyodideLoading}
               className="execute-button"
               data-testid="execute-button"
             >
-              {isExecuting ? 'Executing...' : 'Run Code'}
+              {isPyodideLoading
+                ? 'Loading Python...'
+                : isExecuting
+                ? 'Executing...'
+                : 'Run Code'}
             </button>
           </div>
           <pre className="output-display" data-testid="output-display">

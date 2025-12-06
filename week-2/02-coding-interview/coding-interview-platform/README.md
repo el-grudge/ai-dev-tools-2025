@@ -125,6 +125,107 @@ cd server
 npm start
 ```
 
+### Running with Docker
+
+#### Prerequisites
+- Docker installed on your system
+- Docker Compose (optional, for easier management)
+
+#### Using Docker Compose (Recommended)
+
+Build and run the entire application in a single container:
+
+```bash
+docker-compose up --build
+```
+
+The application will be available at `http://localhost:3000`
+
+Stop the application:
+```bash
+docker-compose down
+```
+
+#### Using Docker directly
+
+Build the image:
+```bash
+docker build -t coding-interview-platform .
+```
+
+Run the container:
+```bash
+docker run -p 3000:3000 \
+  -e NODE_ENV=production \
+  -e PORT=3000 \
+  -e CORS_ORIGIN=http://localhost:3000 \
+  coding-interview-platform
+```
+
+Stop the container:
+```bash
+docker ps  # Find container ID
+docker stop <container-id>
+```
+
+## Deploying to Render
+
+The application is configured for easy deployment to Render using the included `render.yaml` configuration.
+
+### Prerequisites
+- GitHub account
+- Render account (free tier available at [render.com](https://render.com))
+- Repository pushed to GitHub
+
+### Deployment Steps
+
+1. **Push your code to GitHub**:
+   ```bash
+   git add .
+   git commit -m "Ready for deployment"
+   git push origin main
+   ```
+
+2. **Connect to Render**:
+   - Go to [render.com](https://render.com) and sign in
+   - Click "New +" and select "Blueprint"
+   - Connect your GitHub repository
+   - Render will automatically detect the `render.yaml` file
+
+3. **Configure Environment Variables**:
+   - Set `CORS_ORIGIN` to your deployed application URL (e.g., `https://your-app.onrender.com`)
+   - Other variables (NODE_ENV, PORT) are pre-configured
+
+4. **Deploy**:
+   - Click "Apply" to start the deployment
+   - Render will build the Docker image and deploy your application
+   - The build process takes approximately 5-10 minutes
+
+5. **Access Your Application**:
+   - Once deployed, you'll receive a URL like `https://coding-interview-platform.onrender.com`
+   - The application will be available at this URL
+
+### Important Notes
+
+- **Free Tier Limitations**: Free tier services spin down after 15 minutes of inactivity. First request after inactivity may take 30-60 seconds to wake up.
+- **Build Time**: Initial deployment builds both frontend and backend, which may take several minutes.
+- **Automatic Deploys**: Render automatically redeploys when you push to your main branch.
+- **Health Checks**: The service includes health checks at `/api/v1/health` to monitor application status.
+
+### Manual Deployment (Alternative)
+
+If you prefer not to use the Blueprint:
+
+1. Create a new "Web Service" in Render
+2. Connect your GitHub repository
+3. Configure:
+   - **Environment**: Docker
+   - **Dockerfile Path**: `./Dockerfile`
+   - **Docker Context**: `.`
+   - **Health Check Path**: `/api/v1/health`
+4. Add environment variables as listed above
+5. Deploy
+
 ## Testing
 
 ### Frontend Tests
@@ -208,6 +309,8 @@ coding-interview-platform/
 │   │   ├── Home.css
 │   │   ├── InterviewRoom.jsx   # Collaborative editor room
 │   │   └── InterviewRoom.css
+│   ├── services/       # Frontend services
+│   │   └── codeExecutor.js     # Browser-based code execution
 │   ├── test/           # Test setup
 │   │   └── setup.js
 │   ├── App.jsx         # Main app component with routing
@@ -230,6 +333,10 @@ coding-interview-platform/
 │   └── README.md                # Backend documentation
 ├── openapi.yaml         # OpenAPI 3.0 specification
 ├── API_REFERENCE.md     # API documentation
+├── Dockerfile           # Multi-stage Docker build
+├── .dockerignore        # Docker build exclusions
+├── docker-compose.yml   # Docker Compose configuration
+├── render.yaml          # Render deployment configuration
 ├── package.json         # Frontend dependencies
 ├── vite.config.js       # Vite configuration
 └── README.md            # Main documentation
@@ -306,6 +413,8 @@ You can view the API documentation using various tools:
 - ✅ **Step 2**: OpenAPI 3.0 specification
 - ✅ **Step 3**: Express.js backend with full API implementation
 - ✅ **Python WASM Execution**: Pyodide integration for browser-based Python execution
+- ✅ **Docker Containerization**: Multi-stage Docker build with frontend + backend in single container
+- ✅ **Cloud Deployment**: Render deployment configuration with automatic builds
 
 ## Future Enhancements
 
@@ -314,8 +423,6 @@ You can view the API documentation using various tools:
 - Redis for caching and session management
 - WebSocket support for enhanced real-time features
 - User authentication and authorization
-- Docker containerization
-- Cloud deployment (Render/AWS/GCP)
 - CI/CD pipeline with GitHub Actions
 - Rate limiting implementation
 - Monitoring and logging

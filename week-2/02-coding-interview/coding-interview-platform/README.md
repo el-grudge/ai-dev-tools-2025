@@ -7,7 +7,7 @@ A collaborative online coding interview platform built with React and Vite. This
 - **Create Shareable Interview Links**: Generate unique room IDs and share them with candidates
 - **Real-Time Collaboration**: Multiple users can edit code simultaneously using WebRTC
 - **Syntax Highlighting**: Support for multiple programming languages (JavaScript, Python, Java, C++, Go)
-- **Browser-Based Code Execution**: Execute JavaScript code directly in the browser (Python and other languages coming soon with WebAssembly)
+- **Browser-Based Code Execution**: Execute JavaScript and Python code directly in the browser using WebAssembly (Pyodide)
 - **Monaco Editor**: Professional code editing experience powered by VS Code's editor
 - **Responsive Design**: Works on desktop and mobile devices
 
@@ -18,6 +18,7 @@ A collaborative online coding interview platform built with React and Vite. This
 - **Build Tool**: Vite 7
 - **Code Editor**: Monaco Editor
 - **Real-Time Collaboration**: Yjs + WebRTC
+- **Code Execution**: Pyodide (Python WASM)
 - **Routing**: React Router DOM
 - **Testing**: Vitest + React Testing Library
 - **Styling**: CSS3
@@ -304,10 +305,11 @@ You can view the API documentation using various tools:
 - ✅ **Step 1**: React + Vite frontend with real-time collaboration
 - ✅ **Step 2**: OpenAPI 3.0 specification
 - ✅ **Step 3**: Express.js backend with full API implementation
+- ✅ **Python WASM Execution**: Pyodide integration for browser-based Python execution
 
 ## Future Enhancements
 
-- WebAssembly-based code execution for Python and other languages
+- WebAssembly-based code execution for Java, C++, and Go
 - PostgreSQL database integration
 - Redis for caching and session management
 - WebSocket support for enhanced real-time features
@@ -320,7 +322,8 @@ You can view the API documentation using various tools:
 
 ## Known Limitations
 
-- **Language Support**: Only JavaScript execution is currently implemented. Python and other languages will be added with WebAssembly
+- **Language Support**: JavaScript and Python execution are implemented. Java, C++, and Go will be added in the future
+- **Python Loading**: First Python execution requires downloading Pyodide (~10MB), which may take a few seconds
 - **Database**: Using in-memory storage. Data is lost on server restart
 - **Real-Time Sync**: Frontend uses peer-to-peer WebRTC. Backend API can be used for persistence and server-side coordination
 - **Rate Limiting**: Defined in config but not yet enforced

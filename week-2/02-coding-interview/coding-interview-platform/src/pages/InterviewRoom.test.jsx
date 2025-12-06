@@ -54,6 +54,33 @@ vi.mock('y-monaco', () => ({
   },
 }))
 
+vi.mock('../services/codeExecutor', () => ({
+  executeCode: vi.fn((code, language) => {
+    if (language === 'javascript') {
+      return Promise.resolve({
+        success: true,
+        output: 'test',
+        executionTime: 42,
+        exitCode: 0,
+      })
+    } else if (language === 'python') {
+      return Promise.resolve({
+        success: true,
+        output: 'Hello from Python',
+        executionTime: 100,
+        exitCode: 0,
+      })
+    }
+    return Promise.resolve({
+      success: false,
+      error: 'Unsupported language',
+      executionTime: 0,
+      exitCode: 1,
+    })
+  }),
+  loadPyodide: vi.fn(() => Promise.resolve()),
+}))
+
 describe('InterviewRoom', () => {
   beforeEach(() => {
     mockNavigate.mockClear()
@@ -181,7 +208,7 @@ describe('InterviewRoom', () => {
     })
   })
 
-  it('displays placeholder message when Python is selected', async () => {
+  it('executes Python code when Python is selected', async () => {
     render(
       <BrowserRouter>
         <InterviewRoom />
@@ -200,7 +227,7 @@ describe('InterviewRoom', () => {
 
     await waitFor(() => {
       const output = screen.getByTestId('output-display')
-      expect(output.textContent).toContain('Python execution will be available')
+      expect(output.textContent).toContain('Hello from Python')
     })
   })
 
